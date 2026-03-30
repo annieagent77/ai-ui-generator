@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 AI UI Generator | Text to Interface</title>
+    <style>
+        :root {
+            --bg: #09090b;
+            --card: #18181b;
+            --border: #27272a;
+            --accent: #8b5cf6;
+            --accent2: #06b6d4;
+            --text: #fafafa;
+            --text2: #a1a1aa;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            background-image: radial-gradient(ellipse at top, #1a1a2e 0%, #09090b 60%);
+        }
+        .container { max-width: 700px; margin: 0 auto; }
+        
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle {
+            text-align: center;
+            color: var(--text2);
+            margin-bottom: 2rem;
+        }
+        
+        .generator {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 1rem;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            margin-bottom: 1rem;
+        }
+        textarea:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+        
+        .presets {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .preset-btn {
+            padding: 0.5rem 0.8rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text2);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .preset-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        
+        .generate-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .generate-btn:hover {
+            transform: scale(1.02);
+        }
+        
+        .result {
+            margin-top: 2rem;
+            display: none;
+        }
+        .result.show { display: block; }
+        
+        .preview-box {
+            background: #fff;
+            border-radius: 12px;
+            min-height: 200px;
+            padding: 1rem;
+            position: relative;
+        }
+        
+        .preview-label {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: #000;
+            color: #fff;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+        
+        .code-output {
+            background: #1e1e1e;
+            border-radius: 12px;
+            margin-top: 1rem;
+            overflow: hidden;
+        }
+        
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 1rem;
+            background: #2d2d2d;
+            border-bottom: 1px solid #3d3d3d;
+        }
+        
+        .code-header span {
+            color: #a1a1aa;
+            font-size: 0.8rem;
+        }
+        
+        .copy-code {
+            padding: 0.4rem 0.8rem;
+            background: #22c55e;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+        
+        pre {
+            padding: 1rem;
+            overflow-x: auto;
+            color: #e5e5e5;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            max-height: 300px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            color: var(--text2);
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🎨 AI UI Generator</h1>
+    <p class="subtitle">Describe what you want → Get clean HTML/CSS code</p>
+    
+    <div class="generator">
+        <textarea id="prompt" placeholder="Describe your UI... (e.g., A login form with email and password fields, dark theme, purple accent button)"></textarea>
+        
+        <div class="presets">
+            <button class="preset-btn" onclick="setPreset('login')">🔐 Login Form</button>
+            <button class="preset-btn" onclick="setPreset('pricing')">💰 Pricing Card</button>
+            <button class="preset-btn" onclick="setPreset('card')">📝 Profile Card</button>
+            <button class="preset-btn" onclick="setPreset('hero')">🖼️ Hero Section</button>
+            <button class="preset-btn" onclick="setPreset('dashboard')">📊 Dashboard</button>
+        </div>
+        
+        <button class="generate-btn" onclick="generate()">⚡ Generate UI</button>
+    </div>
+    
+    <div class="result" id="result">
+        <div class="preview-box">
+            <span class="preview-label">Preview</span>
+            <div id="preview-content"></div>
+        </div>
+        
+        <div class="code-output">
+            <div class="code-header">
+                <span>HTML + CSS</span>
+                <button class="copy-code" onclick="copyCode()">📋 Copy Code</button>
+            </div>
+            <pre><code id="code-content"></code></pre>
+        </div>
+    </div>
+    
+    <footer>
+        Built by AI • Generates clean code • Free forever
+    </footer>
+</div>
+
+<script>
+const presets = {
+    login: "A modern login form with email input, password input with show/hide toggle, remember me checkbox, and a purple gradient login button. Dark theme with subtle shadows.",
+    pricing: "A pricing card showing $29/month with a 'Popular' badge, feature list with checkmarks, and a 'Get Started' button. Clean white background with purple accents.",
+    card: "A profile card showing avatar, name 'Sarah Chen', role 'Product Designer', and social links. Minimal dark theme with subtle gradient border.",
+    hero: "A hero section with headline 'Build Faster with AI', subtitle 'The AI-powered toolkit for modern developers', and two buttons 'Get Started' (solid) and 'View Demo' (outline).",
+    dashboard: "A simple dashboard with sidebar showing 'Home', 'Analytics', 'Settings' links, main area showing metrics cards with numbers, and a header with user avatar."
+};
+
+function setPreset(key) {
+    document.getElementById('prompt').value = presets[key];
+}
+
+function generate() {
+    const prompt = document.getElementById('prompt').value.trim();
+    if (!prompt) {
+        alert('Please describe what you want!');
+        return;
+    }
+    
+    // Generate simple UI code based on prompt analysis
+    let code = generateUI(prompt);
+    
+    // Show results
+    document.getElementById('preview-content').innerHTML = code.preview;
+    document.getElementById('code-content').textContent = code.html;
+    document.getElementById('result').classList.add('show');
+    document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+}
+
+function generateUI(prompt) {
+    // Simple rule-based UI generation
+    const isLogin = prompt.toLowerCase().includes('login') || prompt.toLowerCase().includes('sign in');
+    const isPricing = prompt.toLowerCase().includes('pricing') || prompt.toLowerCase().includes('price') || prompt.toLowerCase().includes('card');
+    const isCard = prompt.toLowerCase().includes('profile') || prompt.toLowerCase().includes('card') || prompt.toLowerCase().includes('hero');
+    const isDashboard = prompt.toLowerCase().includes('dashboard') || prompt.toLowerCase().includes('analytics');
+    const isDark = prompt.toLowerCase().includes('dark');
+    const isPurple = prompt.toLowerCase().includes('purple') || prompt.toLowerCase().includes('accent');
+    
+    const bg = isDark ? '#1a1a2e' : '#ffffff';
+    const text = isDark ? '#fff' : '#1a1a2e';
+    const accent = isPurple || !isDark ? '#8b5cf6' : '#8b5cf6';
+    const accent2 = isPurple || !isDark ? '#a855f7' : '#06b6d4';
+    
+    let preview = '';
+    let html = `<!-- Generated by AI UI Generator -->\n<style>\n`;
+    
+    if (isLogin) {
+        preview = `
+            <div style="padding: 2rem; text-align: center;">
+                <h2 style="color: #1a1a2e; margin-bottom: 1.5rem;">Welcome Back</h2>
+                <input type="email" placeholder="Email" style="width: 100%; padding: 0.8rem; margin-bottom: 0.5rem; border: 1px solid #ddd; border-radius: 8px;">
+                <input type="password" placeholder="Password" style="width: 100%; padding: 0.8rem; margin-bottom: 1rem; border: 1px solid #ddd; border-radius: 8px;">
+                <button style="width: 100%; padding: 0.8rem; background: linear-gradient(135deg, ${accent}, ${accent2}); color: white; border: none; border-radius: 8px; font-weight: bold;">Sign In</button>
+            </div>
+        `;
+        html += `
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui; background: #f5f5f7; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+  .login { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); width: 100%; max-width: 360px; }
+  .login h2 { color: #1a1a2e; margin-bottom: 1.5rem; text-align: center; }
+  .login input { width: 100%; padding: 0.8rem 1rem; margin-bottom: 0.5rem; border: 1px solid #e5e5e5; border-radius: 8px; font-size: 1rem; }
+  .login input:focus { outline: none; border-color: ${accent}; }
+  .login button { width: 100%; padding: 0.8rem; background: linear-gradient(135deg, ${accent}, ${accent2}); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+</style>
+
+<div class="login">
+  <h2>Welcome Back</h2>
+  <input type="email" placeholder="Email address">
+  <input type="password" placeholder="Password">
+  <button>Sign In</button>
+</div>`;
+    } else if (isPricing) {
+        preview = `
+            <div style="padding: 2rem; text-align: center;">
+                <span style="background: #8b5cf6; color: white; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.75rem; font-weight: bold;">POPULAR</span>
+                <h2 style="color: #1a1a2e; font-size: 2rem; margin: 1rem 0;">$29<span style="font-size: 1rem; color: #666;">/month</span></h2>
+                <ul style="text-align: left; list-style: none; margin: 1rem 0;">
+                    <li style="padding: 0.5rem 0;">✅ Unlimited projects</li>
+                    <li style="padding: 0.5rem 0;">✅ All features unlocked</li>
+                    <li style="padding: 0.5rem 0;">✅ Priority support</li>
+                </ul>
+                <button style="width: 100%; padding: 0.8rem; background: #1a1a2e; color: white; border: none; border-radius: 8px; font-weight: bold;">Get Started</button>
+            </div>
+        `;
+        html += `
+  * { box-sizing: border-box; }
+  body { font-family: system-ui; background: #f8f9fa; padding: 2rem; }
+  .pricing { background: white; max-width: 320px; margin: 0 auto; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); padding: 2rem; text-align: center; }
+  .badge { background: ${accent}; color: white; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
+  .price { font-size: 2.5rem; font-weight: 800; color: #1a1a2e; }
+  .price span { font-size: 1rem; color: #666; }
+  .features { list-style: none; text-align: left; margin: 1.5rem 0; }
+  .features li { padding: 0.5rem 0; color: #444; }
+  .btn { width: 100%; padding: 0.8rem; background: #1a1a2e; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+</style>
+
+<div class="pricing">
+  <span class="badge">POPULAR</span>
+  <div class="price">$29<span>/month</span></div>
+  <ul class="features">
+    <li>✅ Unlimited projects</li>
+    <li>✅ All features unlocked</li>
+    <li>✅ Priority support</li>
+  </ul>
+  <button class="btn">Get Started</button>
+</div>`;
+    } else if (isDashboard) {
+        preview = `
+            <div style="display: flex; min-height: 300px; background: #f5f5f7;">
+                <div style="width: 200px; background: #1a1a2e; padding: 1rem; color: white;">
+                    <div style="font-weight: bold; margin-bottom: 1rem;">Dashboard</div>
+                    <div style="padding: 0.5rem; opacity: 0.8;">📊 Home</div>
+                    <div style="padding: 0.5rem; opacity: 0.8;">📈 Analytics</div>
+                    <div style="padding: 0.5rem; opacity: 0.8;">⚙️ Settings</div>
+                </div>
+                <div style="flex: 1; padding: 1rem;">
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                        <div style="background: white; padding: 1rem; border-radius: 8px;"><div style="font-size: 0.8rem; color: #666;">Users</div><div style="font-size: 1.5rem; font-weight: bold;">2,847</div></div>
+                        <div style="background: white; padding: 1rem; border-radius: 8px;"><div style="font-size: 0.8rem; color: #666;">Revenue</div><div style="font-size: 1.5rem; font-weight: bold;">$12.4k</div></div>
+                        <div style="background: white; padding: 1rem; border-radius: 8px;"><div style="font-size: 0.8rem; color: #666;">Growth</div><div style="font-size: 1.5rem; font-weight: bold; color: #22c55e;">+24%</div></div>
+                    </div>
+                </div>
+            </div>
+        `;
+        html += `
+  * { box-sizing: border-box; }
+  body { font-family: system-ui; margin: 0; }
+  .dashboard { display: flex; min-height: 100vh; }
+  .sidebar { width: 200px; background: ${bg}; padding: 1rem; color: white; }
+  .sidebar-item { padding: 0.5rem; opacity: 0.8; cursor: pointer; }
+  .sidebar-item:hover { opacity: 1; }
+  .main { flex: 1; padding: 1rem; background: #f5f5f7; }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .metric { background: white; padding: 1rem; border-radius: 8px; }
+  .metric-label { font-size: 0.8rem; color: #666; }
+  .metric-value { font-size: 1.5rem; font-weight: bold; }
+  .metric-value.positive { color: #22c55e; }
+</style>
+
+<div class="dashboard">
+  <div class="sidebar">
+    <div style="font-weight: bold; margin-bottom: 1rem;">Dashboard</div>
+    <div class="sidebar-item">📊 Home</div>
+    <div class="sidebar-item">📈 Analytics</div>
+    <div class="sidebar-item">⚙️ Settings</div>
+  </div>
+  <div class="main">
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-label">Users</div>
+        <div class="metric-value">2,847</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Revenue</div>
+        <div class="metric-value">$12.4k</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Growth</div>
+        <div class="metric-value positive">+24%</div>
+      </div>
+    </div>
+  </div>
+</div>`;
+    } else if (isCard) {
+        preview = `
+            <div style="padding: 2rem; background: linear-gradient(135deg, #1a1a2e, #2d2d4a); border-radius: 16px; text-align: center; max-width: 300px; margin: 0 auto;">
+                <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #8b5cf6, #06b6d4); border-radius: 50%; margin: 0 auto 1rem;"></div>
+                <h3 style="color: white; margin-bottom: 0.3rem;">Sarah Chen</h3>
+                <p style="color: #a1a1aa; font-size: 0.9rem; margin-bottom: 1rem;">Product Designer</p>
+                <div style="display: flex; gap: 0.5rem; justify-content: center;">
+                    <span style="background: rgba(255,255,255,0.1); padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.8rem; color: white;">🐦</span>
+                    <span style="background: rgba(255,255,255,0.1); padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.8rem; color: white;">📸</span>
+                    <span style="background: rgba(255,255,255,0.1); padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.8rem; color: white;">💼</span>
+                </div>
+            </div>
+        `;
+        html += `
+  * { box-sizing: border-box; }
+  body { font-family: system-ui; background: #f5f5f7; padding: 2rem; display: flex; align-items: center; justify-content: center; }
+  .card { background: linear-gradient(135deg, ${bg}, #2d2d4a); border-radius: 16px; padding: 2rem; text-align: center; max-width: 300px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+  .avatar { width: 80px; height: 80px; background: linear-gradient(135deg, ${accent}, #06b6d4); border-radius: 50%; margin: 0 auto 1rem; }
+  .name { color: white; margin-bottom: 0.3rem; }
+  .role { color: #a1a1aa; font-size: 0.9rem; margin-bottom: 1rem; }
+  .links { display: flex; gap: 0.5rem; justify-content: center; }
+  .link { background: rgba(255,255,255,0.1); padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.8rem; color: white; }
+</style>
+
+<div class="card">
+  <div class="avatar"></div>
+  <h3 class="name">Sarah Chen</h3>
+  <p class="role">Product Designer</p>
+  <div class="links">
+    <span class="link">🐦</span>
+    <span class="link">📸</span>
+    <span class="link">💼</span>
+  </div>
+</div>`;
+    } else {
+        // Hero section
+        preview = `
+            <div style="padding: 3rem 2rem; text-align: center; background: linear-gradient(135deg, #1a1a2e, #2d2d4a);">
+                <h1 style="color: white; font-size: 2.5rem; margin-bottom: 1rem;">Build Faster with AI</h1>
+                <p style="color: #a1a1aa; font-size: 1.1rem; margin-bottom: 2rem;">The AI-powered toolkit for modern developers</p>
+                <div style="display: flex; gap: 1rem; justify-content: center;">
+                    <button style="padding: 0.8rem 1.5rem; background: #8b5cf6; color: white; border: none; border-radius: 8px; font-weight: bold;">Get Started</button>
+                    <button style="padding: 0.8rem 1.5rem; background: transparent; border: 2px solid white; color: white; border-radius: 8px;">View Demo</button>
+                </div>
+            </div>
+        `;
+        html += `
+  * { box-sizing: border-box; }
+  body { font-family: system-ui; margin: 0; }
+  .hero { padding: 4rem 2rem; text-align: center; background: linear-gradient(135deg, ${bg}, #2d2d4a); }
+  .hero h1 { color: white; font-size: 2.5rem; margin-bottom: 1rem; }
+  .hero p { color: #a1a1aa; font-size: 1.1rem; margin-bottom: 2rem; }
+  .buttons { display: flex; gap: 1rem; justify-content: center; }
+  .btn-primary { padding: 0.8rem 1.5rem; background: ${accent}; color: white; border: none; border-radius: 8px; font-weight: bold; }
+  .btn-secondary { padding: 0.8rem 1.5rem; background: transparent; border: 2px solid white; color: white; border-radius: 8px; }
+</style>
+
+<div class="hero">
+  <h1>Build Faster with AI</h1>
+  <p>The AI-powered toolkit for modern developers</p>
+  <div class="buttons">
+    <button class="btn-primary">Get Started</button>
+    <button class="btn-secondary">View Demo</button>
+  </div>
+</div>`;
+    }
+    
+    html += `\n</style>\n` + (isLogin ? `</div>` : isPricing ? `</div>` : isCard ? `</div>` : isDashboard ? `</div></div>` : `</div>`);
+    
+    return { preview, html };
+}
+
+function copyCode() {
+    const code = document.getElementById('code-content').textContent;
+    navigator.clipboard.writeText(code);
+    document.querySelector('.copy-code').textContent = '✅ Copied!';
+    setTimeout(() => {
+        document.querySelector('.copy-code').textContent = '📋 Copy Code';
+    }, 2000);
+}
+</script>
+</body>
+</html>
